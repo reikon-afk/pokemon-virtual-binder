@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b13">
+  <meta name="description" content="Ton classeur Pokémon personnel.">
+  <title>Pokémon Virtual Binder</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">◈</span><span>POKÉMON <b>VIRTUAL BINDER</b></span></a>
+    <div class="top-actions"><span id="sync-status" class="sync-status">● Mode local</span><button id="install-btn" class="btn btn-ghost hidden">Installer</button></div>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div><p class="eyebrow">TON ESPACE DE COLLECTION</p><h1>Chaque carte a<br><span>sa place.</span></h1><p class="hero-copy">Organise ta collection, prépare tes prochains achats et garde une vue claire sur tes objectifs.</p></div>
+      <div class="hero-orb"><div class="orb-inner">P<span>★</span></div></div>
+    </section>
+    <section class="stats">
+      <article class="stat-card"><span class="stat-icon violet">▦</span><div><small>CARTES POSSÉDÉES</small><strong id="owned-count">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon pink">♡</span><div><small>À ACHETER</small><strong id="wishlist-count">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon gold">◇</span><div><small>VALEUR ESTIMÉE</small><strong id="total-value">0,00 €</strong></div></article>
+    </section>
+    <nav class="tabs">
+      <button class="tab active" data-view="binder">Mon classeur</button>
+      <button class="tab" data-view="catalog">Catalogue</button>
+      <button class="tab" data-view="wishlist">Wishlist</button>
+      <button class="tab" data-view="settings">Paramètres</button>
+    </nav>
+    <section id="view-binder" class="view active">
+      <div class="section-head"><div><p class="eyebrow">TA COLLECTION</p><h2>Mon classeur</h2></div><button class="btn btn-primary" id="add-card-shortcut">＋ Ajouter une carte</button></div>
+      <div class="toolbar"><input id="binder-search" class="search" placeholder="Rechercher dans mon classeur…"><select id="binder-filter"><option value="all">Toutes les cartes</option><option value="owned">Possédées</option></select></div>
+      <div id="binder-grid" class="card-grid"></div>
+      <div id="binder-empty" class="empty-state"><div class="empty-symbol">▧</div><h3>Ton classeur est encore vide</h3><p>Explore le catalogue et ajoute ta première carte.</p><button class="btn btn-primary" data-goto="catalog">Explorer le catalogue</button></div>
+    </section>
+    <section id="view-catalog" class="view">
+      <div class="section-head"><div><p class="eyebrow">BASE DE CARTES</p><h2>Catalogue Pokémon</h2><p class="muted">Recherche par nom ou numéro. Les cartes sont chargées depuis TCGdex.</p></div></div>
+      <div class="toolbar"><input id="catalog-search" class="search" placeholder="Ex. Pikachu, Dracaufeu…"><select id="language"><option value="fr">Français</option><option value="en">English</option><option value="ja">日本ais</option></select><button id="search-btn" class="btn btn-primary">Rechercher</button></div>
+      <p id="catalog-message" class="muted small">Entre un nom puis lance la recherche.</p>
+      <div id="catalog-grid" class="card-grid"></div>
+    </section>
+    <section id="view-wishlist" class="view">
+      <div class="section-head"><div><p class="eyebrow">TES PROCHAINS OBJECTIFS</p><h2>Wishlist</h2></div></div>
+      <div id="wishlist-grid" class="card-grid"></div>
+      <div id="wishlist-empty" class="empty-state"><div class="empty-symbol">♡</div><h3>Aucune carte en wishlist</h3><p>Ajoute au catalogue les cartes que tu aimerais acheter plus tard.</p><button class="btn btn-primary" data-goto="catalog">Trouver des cartes</button></div>
+    </section>
+    <section id="view-settings" class="view">
+      <div class="section-head"><div><p class="eyebrow">CONFIGURATION</p><h2>Paramètres</h2></div></div>
+      <div class="settings-card"><h3>Synchronisation privée</h3><p class="muted">Le projet fonctionne immédiatement en mode local. Pour synchroniser tes cartes entre ton PC et ton téléphone, configure ton propre projet Supabase.</p>
+        <label>URL du projet Supabase<input id="supabase-url" placeholder="https://xxxx.supabase.co"></label>
+        <label>Clé publique (anon / publishable)<input id="supabase-key" placeholder="Clé publique Supabase"></label>
+        <label>Adresse e-mail<input id="auth-email" type="email" placeholder="toi@exemple.fr"></label>
+        <label>Mot de passe<input id="auth-password" type="password" placeholder="Mot de passe du compte"></label>
+        <div class="button-row"><button id="connect-btn" class="btn btn-primary">Se connecter / créer mon compte</button><button id="logout-btn" class="btn btn-ghost">Déconnexion</button></div>
+        <p id="account-message" class="small muted">Aucune connexion configurée.</p>
+      </div>
+      <div class="settings-card"><h3>Données</h3><p class="muted">Exporter une copie JSON de ta collection ou importer une sauvegarde.</p><div class="button-row"><button id="export-btn" class="btn btn-ghost">Exporter mes données</button><label class="file-button">Importer une sauvegarde<input id="import-file" type="file" accept="application/json"></label></div></div>
+      <p class="footnote">Les prix sont saisis manuellement et restent des estimations personnelles. Vérifie toujours les prix réels avant un achat.</p>
+    </section>
+    <footer>POKÉMON VIRTUAL BINDER <span>•</span> Un projet personnel de collection</footer>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body></html>
